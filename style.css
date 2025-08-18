@@ -1,0 +1,47 @@
+body{
+    margin: 0;
+    padding: 0;
+}
+
+.container{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    row-gap: 15px;
+
+    width: 100vw;
+    height: 100vh;
+}
+
+.boxes{
+    display: flex;
+    justify-content: space-around;
+    align-items: end;
+
+    width: 90vw;
+    height: 40vh;
+    background-color: pink;
+}
+
+.small-box{
+    width: 5%;
+    background-color: orange;
+    transition: 0.3s ease;
+}
+
+.legend{
+    width: 90vw;
+    height: 3vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background-color: orange;
+    transition: 0.3s ease;
+}
+
+.button{
+    width: 20vw;
+    height: 5vh;
+}
