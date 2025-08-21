@@ -106,11 +106,10 @@ let bubble_sort = async () => {
     delay(300);
 
     for (let i = 0; i < length; i++) {
-        boxes[0].children[i].style.backgroundColor = "orange";
+        boxes[0].children[i].style.backgroundColor = "";
         legend[0].children[i].style.backgroundColor = "";
     }
 }
-
 
 let selection_sort = async () => {
     let delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -126,34 +125,66 @@ let selection_sort = async () => {
     for (let i = 0; i < length; ++i){
         let min = i;
 
+        boxes[0].children[min].style.backgroundColor = "red";
+        legend[0].children[min].style.backgroundColor = "red";
+        await delay(300);
+
         for (let j = i + 1; j < length; ++j){
+            boxes[0].children[j].style.backgroundColor = "blue";
+            legend[0].children[j].style.backgroundColor = "blue";
+            await delay(300);
+
             if (elements[j] < elements[min]){
                 boxes[0].children[min].style.backgroundColor = "";
                 legend[0].children[min].style.backgroundColor = "";
                 
                 min = j;
                 
-                await delay(300);
                 boxes[0].children[min].style.backgroundColor = "red";
                 legend[0].children[min].style.backgroundColor = "red";
+                await delay(300);
             }
 
-            boxes[0].children[j].style.backgroundColor = "";
-            legend[0].children[j].style.backgroundColor = "";
+            if (j !== min) {
+                boxes[0].children[j].style.backgroundColor = "";
+                legend[0].children[j].style.backgroundColor = "";
+            }
         }
 
-        await delay(300);
         [elements[i], elements[min]] = [elements[min], elements[i]];
-        
-        let box1 = boxes[0].children[i];
-        let box2 = boxes[0].children[min];
-        let legend1 = legend[0].children[i];
-        let legend2 = legend[0].children[min];
 
-        let box1_clone = box1.cloneNode(true);
-        let box2_clone = box2.cloneNode(true);
-        boxes[0].insertBefore(box2, box1);
+        if (i !== min) {
+            const tempBox = boxes[0].children[i].outerHTML;
+            const tempLegend = legend[0].children[i].outerHTML;
+            
+            boxes[0].children[i].outerHTML = boxes[0].children[min].outerHTML;
+            boxes[0].children[min].outerHTML = tempBox;
+            
+            legend[0].children[i].outerHTML = legend[0].children[min].outerHTML;
+            legend[0].children[min].outerHTML = tempLegend;
+        }
+
+        boxes[0].children[i].style.backgroundColor = "green";
+        legend[0].children[i].style.backgroundColor = "green";
         
-        console.log(elements);
+        if (i !== min) {
+            boxes[0].children[min].style.backgroundColor = "";
+            legend[0].children[min].style.backgroundColor = "";
+        }
+        
+        await delay(300);
+    }
+
+    for (let i = 0; i < length; i++) {
+        boxes[0].children[i].style.backgroundColor = "green";
+        legend[0].children[i].style.backgroundColor = "green";
+        await delay(100);
+    }
+
+    delay(300);
+    for (let i = 0; i < length; i++) {
+        boxes[0].children[i].style.backgroundColor = "";
+        legend[0].children[i].style.backgroundColor = "";
+        await delay(100);
     }
 }
