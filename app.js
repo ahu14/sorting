@@ -6,17 +6,13 @@ let random = (number, addition) => {
     let random = Math.floor(Math.random() * number) + 1;
 
     if (random < 5){
-        return random += addition;
+        return random + addition;
     }
 
     else{
         return random;
     }
 }
-
-
-let amount = 0;
-let heights = [];
 
 let summon = () => {
     for (let i = 0; i < random(15, 5); ++i){
@@ -34,8 +30,9 @@ let summon = () => {
     }
 }
 
+let delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-let bubble_sort = async () => {
+let get_info = () => {
     let length = boxes[0].children.length;
     let elements = [];
 
@@ -44,19 +41,33 @@ let bubble_sort = async () => {
         elements[i] = parseInt(elements[i]);
     }
 
-    const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    return {length : length, elements: elements};
+}
+
+let edit_elements = (index, color) => {
+    boxes[0].children[index].style.backgroundColor = color;
+    legend[0].children[index].style.backgroundColor = color;
+}
+
+let highlightAll = async (length, color) => {
+    for (let i = 0; i < length; ++i){
+        edit_elements(i, color);
+        await delay(300);
+    }
+}
+
+
+let bubble_sort = async () => {
+    let {length, elements} = get_info();
 
     for (let i = 0; i < length; ++i) {
         let swapped = false;
         
         for (let j = 0; j < length - i - 1; ++j) {
-            // Highlight the current elements being compared
-            boxes[0].children[j].style.backgroundColor = "yellow";
-            boxes[0].children[j+1].style.backgroundColor = "yellow";
-            legend[0].children[j].style.backgroundColor = "yellow";
-            legend[0].children[j+1].style.backgroundColor = "yellow";
-            
-            await delay(300); // Pause for visualization
+            edit_elements(j, "yellow");
+            edit_elements(j+1, "yellow");
+
+            await delay(300);
             
             if (elements[j] > elements[j+1]) {
                 [elements[j], elements[j+1]] = [elements[j+1], elements[j]];
@@ -64,10 +75,8 @@ let bubble_sort = async () => {
                 boxes[0].children[j].style.transition = "all 0.3s ease";
                 boxes[0].children[j+1].style.transition = "all 0.3s ease";
                 
-                boxes[0].children[j].style.backgroundColor = "red";
-                boxes[0].children[j+1].style.backgroundColor = "red";
-                legend[0].children[j].style.backgroundColor = "red";
-                legend[0].children[j+1].style.backgroundColor = "red";
+                edit_elements(j, "red");
+                edit_elements(j+1, "red");
                 
                 await delay(300); 
                 
@@ -83,72 +92,44 @@ let bubble_sort = async () => {
             }
             
             if (elements[j] <= elements[j+1]) {
-                boxes[0].children[j].style.backgroundColor = "";
-                boxes[0].children[j+1].style.backgroundColor = "";
-                legend[0].children[j].style.backgroundColor = "";
-                legend[0].children[j+1].style.backgroundColor = "";
+                edit_elements(j, "");
+                edit_elements(j+1, "");
             }
             
             await delay(300);
         }
         
-        boxes[0].children[length - i - 1].style.backgroundColor = "green";
-        legend[0].children[length - i - 1].style.backgroundColor = "green";
-        
+        edit_elements(length-i-1, "green");
         if (!swapped) break;
     }
     
-    for (let i = 0; i < length; i++) {
-        boxes[0].children[i].style.backgroundColor = "green";
-        legend[0].children[i].style.backgroundColor = "green";
-    }
-
+    highlightAll(length, "green");
     delay(300);
-
-    for (let i = 0; i < length; i++) {
-        boxes[0].children[i].style.backgroundColor = "";
-        legend[0].children[i].style.backgroundColor = "";
-    }
+    highlightAll(length, "");
 }
 
 
-let selection_sort = async () => {
-    let delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-    
-    let length = boxes[0].children.length;
-    let elements = [];
-
-    for (let i = 0; i < length; ++i) {
-        elements[i] = legend[0].children[i].innerHTML.replace("vh", '');
-        elements[i] = parseInt(elements[i]);
-    }
+let selection_sort = async () => {  
+    let {length, elements} = get_info();
 
     for (let i = 0; i < length; ++i){
         let min = i;
-
-        boxes[0].children[min].style.backgroundColor = "red";
-        legend[0].children[min].style.backgroundColor = "red";
+        edit_elements(min, "red");
         await delay(300);
 
         for (let j = i + 1; j < length; ++j){
-            boxes[0].children[j].style.backgroundColor = "blue";
-            legend[0].children[j].style.backgroundColor = "blue";
+            edit_elements(j, "blue");
             await delay(300);
 
             if (elements[j] < elements[min]){
-                boxes[0].children[min].style.backgroundColor = "";
-                legend[0].children[min].style.backgroundColor = "";
-                
+                edit_elements(min, "");
                 min = j;
-                
-                boxes[0].children[min].style.backgroundColor = "red";
-                legend[0].children[min].style.backgroundColor = "red";
+                edit_elements(min, "red");
                 await delay(300);
             }
 
             if (j !== min) {
-                boxes[0].children[j].style.backgroundColor = "";
-                legend[0].children[j].style.backgroundColor = "";
+                edit_elements(j, "");
             }
         }
 
@@ -165,63 +146,42 @@ let selection_sort = async () => {
             legend[0].children[min].outerHTML = tempLegend;
         }
 
-        boxes[0].children[i].style.backgroundColor = "green";
-        legend[0].children[i].style.backgroundColor = "green";
+        edit_elements(i, "green");
         
         if (i !== min) {
-            boxes[0].children[min].style.backgroundColor = "";
-            legend[0].children[min].style.backgroundColor = "";
+            edit_elements(min, "");
         }
         
         await delay(300);
     }
 
-    for (let i = 0; i < length; i++) {
-        boxes[0].children[i].style.backgroundColor = "green";
-        legend[0].children[i].style.backgroundColor = "green";
-        await delay(100);
-    }
-
+    highlightAll(length, "green");
     delay(300);
-    for (let i = 0; i < length; i++) {
-        boxes[0].children[i].style.backgroundColor = "";
-        legend[0].children[i].style.backgroundColor = "";
-        await delay(100);
-    }
+    highlightAll(length, "");
 }
 
 
-let insertion_sort = async () => {
-    let delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-    
-    let length = boxes[0].children.length;
-    let elements = [];
-
-    for (let i = 0; i < length; ++i) {
-        elements[i] = parseInt(legend[0].children[i].innerHTML.replace("vh", ''));
-    }
+let insertion_sort = async () => {    
+    let {length, elements} = get_info();
 
     for (let i = 1; i < length; i++) {
         let key = elements[i];
         let j = i - 1;
         
-        boxes[0].children[i].style.backgroundColor = "red";
-        legend[0].children[i].style.backgroundColor = "red";
+        edit_elements(i, "red");
         await delay(300);
 
         while (j >= 0 && elements[j] > key) {
-            boxes[0].children[j].style.backgroundColor = "blue";
-            legend[0].children[j].style.backgroundColor = "blue";
+            edit_elements(j, "blue");
             await delay(300);
             
             elements[j + 1] = elements[j];
-            
+
             boxes[0].children[j + 1].style.height = boxes[0].children[j].style.height;
             legend[0].children[j + 1].innerHTML = legend[0].children[j].innerHTML;
             
-            boxes[0].children[j].style.backgroundColor = "";
-            legend[0].children[j].style.backgroundColor = "";
-            
+            edit_elements(j, "");
+
             j = j - 1;
         }
         
@@ -230,47 +190,29 @@ let insertion_sort = async () => {
         boxes[0].children[j + 1].style.height = key + "vh";
         legend[0].children[j + 1].innerHTML = key + "vh";
         
-        boxes[0].children[j + 1].style.backgroundColor = "green";
-        legend[0].children[j + 1].style.backgroundColor = "green";
+        edit_elements(j+1, "green"); 
         await delay(300);
         
-        boxes[0].children[j + 1].style.backgroundColor = "";
-        legend[0].children[j + 1].style.backgroundColor = "";
+        edit_elements(j+1, "");
     }
 
     for (let i = 0; i < length; i++) {
-        boxes[0].children[i].style.backgroundColor = "green";
-        legend[0].children[i].style.backgroundColor = "green";
+        edit_elements(i, "green");
         await delay(100);
     }
 
-    for (let i = 0; i < length; i++) {
-        boxes[0].children[i].style.backgroundColor = "";
-        legend[0].children[i].style.backgroundColor = "";
-    }
+    highlightAll(length, "");
 }
 
 
 let counting_sort = async () => {
-    let delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-    
-    let length = boxes[0].children.length;
-    let elements = [];
-
-    for (let i = 0; i < length; ++i) {
-        elements[i] = parseInt(legend[0].children[i].innerHTML.replace("vh", ''));
-        boxes[0].children[i].style.backgroundColor = "#e3f2fd";
-        legend[0].children[i].style.backgroundColor = "#e3f2fd";
-    }
-
+    let {length, elements} = get_info();
     let index = new Array(31).fill(0);
     let sorted = [];
 
     for (let i = 0; i < length; ++i) {
         let currentValue = elements[i];
-        
-        boxes[0].children[i].style.backgroundColor = "#ffeb3b";
-        legend[0].children[i].style.backgroundColor = "#ffeb3b";
+        edit_elements(i, "#ffeb3b");
         await delay(400);
         
         index[currentValue]++;
@@ -281,8 +223,7 @@ let counting_sort = async () => {
         await delay(200);
         boxes[0].children[i].style.transform = "scale(1)";
         
-        boxes[0].children[i].style.backgroundColor = "#bbdefb";
-        legend[0].children[i].style.backgroundColor = "#bbdefb";
+        edit_elements(i, "#bbdefb");
         await delay(200);
     }
 
@@ -292,15 +233,13 @@ let counting_sort = async () => {
         while (index[value] > 0) {
             boxes[0].children[currentPosition].style.height = value + "vh";
             legend[0].children[currentPosition].innerHTML = value + "vh";
-            
-            boxes[0].children[currentPosition].style.backgroundColor = "#ff9800";
-            legend[0].children[currentPosition].style.backgroundColor = "#ff9800";
+    
+            edit_elements(currentPosition, "#ff9800");
             boxes[0].children[currentPosition].style.transform = "scale(1.2)";
             await delay(300);
             
             boxes[0].children[currentPosition].style.transform = "scale(1)";
-            boxes[0].children[currentPosition].style.backgroundColor = "#4caf50";
-            legend[0].children[currentPosition].style.backgroundColor = "#4caf50";
+            edit_elements(currentPosition, "#4caf50");
             await delay(200);
             
             sorted.push(value);
@@ -310,16 +249,12 @@ let counting_sort = async () => {
     }
 
     for (let i = 0; i < length; i++) {
-        boxes[0].children[i].style.backgroundColor = "#66bb6a";
-        legend[0].children[i].style.backgroundColor = "#66bb6a";
+        edit_elements(i, "#66bb6a");
         boxes[0].children[i].style.transform = "scale(1.1)";
         await delay(100);
         boxes[0].children[i].style.transform = "scale(1)";
     }
 
     await delay(300);
-    for (let i = 0; i < length; i++) {
-        boxes[0].children[i].style.backgroundColor = "";
-        legend[0].children[i].style.backgroundColor = "";
-    }
+    highlightAll(length, "");
 }
